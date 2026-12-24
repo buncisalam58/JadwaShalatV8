@@ -1,4 +1,4 @@
-# Jadwal Shalat TV v7.0 — Masjid Daarussalaam Ganjuran
+# Jadwal Shalat TV v8.0 — Masjid Daarussalaam Ganjuran -remote
 
 Aplikasi Android (STB / Android TV) untuk menampilkan jam digital, jadwal shalat metode **Kemenag RI**, cuaca,
 hitung mundur adzan & iqomah, animasi sedang shalat, murottal, slide foto/info, agenda, QR donasi, hadits, dan hari penting Islam.
