@@ -1,0 +1,27 @@
+name: Deploy Remote Cloud
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths: ['cloud/**']
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: cloud } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/build-ui.mjs
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: cloud
+          command: deploy
+          secrets: |
+            PEPPER
+            SETUP_KEY
+        env:
+          PEPPER: ${{ secrets.PEPPER }}
+          SETUP_KEY: ${{ secrets.SETUP_KEY }}
