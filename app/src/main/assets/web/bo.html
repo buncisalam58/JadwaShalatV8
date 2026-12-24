@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#052e1d">
+<title>Back Office Jadwal Shalat</title>
+<style>
+:root{--bg:#04180f;--card:#07301f;--card2:#04200f;--line:rgba(233,189,63,.3);--gold:#f2c94c;--txt:#f8f4dc;--mut:#a9e5c0;--ok:#22c55e;--bad:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+body{background:var(--bg);color:var(--txt);max-width:760px;margin:0 auto;padding:14px 14px 110px;font-size:15px;line-height:1.4}
+header{text-align:center;padding:14px 0 10px}
+header h1{font-size:21px;color:var(--gold)}
+header p{font-size:13px;color:var(--mut);margin-top:3px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+summary{list-style:none;padding:15px 16px;font-weight:800;color:var(--gold);font-size:15px;cursor:pointer;display:flex;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"\25BE";margin-left:auto;transition:transform .2s}
+details[open] summary:after{transform:rotate(180deg)}
+details[open] summary{border-bottom:1px solid var(--line)}
+.in{padding:14px 16px 16px}
+label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:12px 0 5px}
+label:first-child{margin-top:0}
+.hint{font-size:12px;color:#8fc9a8;margin-top:4px;font-weight:400}
+input[type=text],input[type=number],input[type=password],input[type=date],textarea,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #1f7a52;background:var(--card2);color:#fff;font-size:15px}
+textarea{min-height:68px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--gold)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold);vertical-align:middle}
+.row{display:flex;gap:10px;align-items:flex-end}.row>*{flex:1;min-width:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g3s{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g3s button{padding:11px 6px;font-size:13px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media(max-width:520px){.g5{grid-template-columns:repeat(3,1fr)}.g3{grid-template-columns:1fr 1fr}}
+button{border:none;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:800;cursor:pointer;background:#10a874;color:#fff}
+button.sec{background:#0e6f4c}
+button.gold{background:var(--gold);color:#2b1d00}
+button.del{background:var(--bad);padding:7px 10px;font-size:12px}
+button.mini{padding:7px 10px;font-size:12px;background:#1b5e45}
+button.full{width:100%}
+.chk{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(233,189,63,.15);font-weight:600;color:var(--txt);font-size:14px;margin:0}
+.chk:last-child{border:none}
+.chk span{flex:1}
+.item{display:flex;gap:10px;align-items:center;background:var(--card2);border-radius:10px;padding:9px;margin-top:8px}
+.item img{width:52px;height:68px;object-fit:contain;background:#000;border-radius:6px;flex:none}
+.item .t{flex:1;min-width:0;font-size:13px;overflow:hidden;word-break:break-word}
+.item .t b{color:var(--gold)}
+.prev{width:84px;height:84px;object-fit:contain;border:2px solid var(--gold);border-radius:14px;background:#02100a}
+.prevbg{width:100%;height:120px;object-fit:cover;border:2px solid var(--gold);border-radius:12px;background:#02100a}
+table{width:100%;border-collapse:collapse}
+td,th{padding:6px 4px;font-size:13px;text-align:left}
+th{color:var(--mut)}
+td input{padding:8px}
+.times{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
+.times div{background:var(--card2);border-radius:10px;padding:8px 2px;text-align:center;font-size:11px;color:var(--mut)}
+.times b{display:block;font-size:15px;color:var(--gold);margin-top:2px}
+@media(max-width:520px){.times{grid-template-columns:repeat(4,1fr)}}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#031209;border-top:1px solid var(--line);padding:10px 14px;z-index:20}
+#bar .w{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:center}
+#bar button{flex:1;padding:14px;font-size:16px}
+#dirty{font-size:12px;color:var(--gold);display:none;white-space:nowrap}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--gold);color:#2b1d00;padding:10px 20px;border-radius:24px;font-weight:800;display:none;z-index:50;max-width:92%;text-align:center}
+#toast.err{background:var(--bad);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.prog{height:6px;background:#0a2a1b;border-radius:4px;margin-top:8px;overflow:hidden;display:none}.prog i{display:block;height:100%;width:0;background:var(--gold)}
+.sug{background:var(--card2);border-radius:10px;margin-top:8px;overflow:hidden}
+.sug div{padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
+.warn{background:#4a2b05;border:1px solid #d97706;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px;display:none}
+html.remote .local-only,html.remote #btnLogout{display:none!important}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<header><h1>&#128332; Back Office Jadwal Shalat</h1><p id="sub">Atur layar masjid dari HP atau komputer</p></header>
+
+<div id="login" class="card" style="margin-top:20px">
+  <label>Password Admin</label>
+  <input type="password" id="pw" placeholder="Password" autocomplete="current-password">
+  <p class="hint">Password awal: <b>123456</b></p>
+  <div style="margin-top:12px"><button class="gold full" id="btnLogin">Masuk</button></div>
+  <p id="loginErr" style="color:#ff8a8a;margin-top:10px;font-size:13px;text-align:center"></p>
+</div>
+
+<div id="app" style="display:none">
+<div id="defpw" class="warn">&#9888;&#65039; Anda masih memakai password awal (123456). Ganti di bagian <b>Keamanan</b> agar orang lain di jaringan WiFi tidak bisa mengubah layar.</div>
+
+<details open><summary>&#127902;&#65039; Pratinjau, Tes &amp; Jadwal Hari Ini</summary><div class="in">
+  <div class="g2">
+    <button class="sec" id="btnTv">&#128250; Buka Tampilan TV</button>
+    <button class="sec" id="btnLogout">Keluar</button>
+  </div>
+  <label>Jadwal hari ini (sesuai pengaturan di bawah, belum tentu sudah disimpan)</label>
+  <div class="times" id="times"></div>
+  <p class="hint" id="todayInfo"></p>
+  <label>Simulasi di layar TV</label>
+  <div class="g3s">
+    <select id="simPrayer"></select>
+    <input type="number" id="simWait" value="15" min="5" max="120" title="detik menunggu iqomah">
+    <input type="number" id="simDur" value="15" min="5" max="120" title="detik layar shalat">
+  </div>
+  <p class="hint">Kotak kiri: waktu shalat. Tengah: lama hitung mundur iqomah (detik). Kanan: lama animasi &ldquo;sedang shalat&rdquo; (detik).</p>
+  <div class="g3s" style="margin-top:8px">
+    <button class="sec" id="btnSim">&#9654; Tes Adzan &rarr; Iqomah</button>
+    <button class="sec" id="btnMur">&#127911; Tes Murottal</button>
+    <button class="sec" id="btnBell">&#128276; Tes Bel</button>
+  </div>
+  <p class="hint">Pengaturan harus sudah <b>disimpan</b> dulu agar tes memakai suara/gambar terbaru.</p>
+</div></details>
+
+<details><summary>&#128332; Identitas Masjid</summary><div class="in">
+  <label>Nama Masjid</label><input type="text" data-k="ownerName">
+  <label>Alamat</label><input type="text" data-k="ownerAddress">
+  <label>Logo Masjid (tampil besar di kiri atas)</label>
+  <div class="row"><img id="logoPrev" class="prev" alt=""><div style="display:flex;flex-direction:column;gap:8px">
+    <button class="sec" data-pick="logo">Pilih Logo dari HP/PC</button><button class="del" data-clear="logo">Kembali ke logo bawaan</button></div></div>
+</div></details>
+
+<details><summary>&#128205; Lokasi &amp; Metode Jadwal (Kemenag RI)</summary><div class="in">
+  <label>Cari kota / kabupaten</label>
+  <div class="row"><input type="text" id="cityQ" placeholder="mis. Sleman" style="flex:3"><button class="sec" id="btnCity" style="flex:1">Cari</button></div>
+  <div id="citySug" class="sug" style="display:none"></div>
+  <p class="hint" id="cityNow"></p>
+  <div class="g3">
+    <div><label>Lintang (lat)</label><input type="number" step="0.0001" data-k="lat"></div>
+    <div><label>Bujur (lon)</label><input type="number" step="0.0001" data-k="lon"></div>
+    <div><label>Ketinggian (m)</label><input type="number" data-k="elevation" min="0"></div>
+  </div>
+  <label>Nama lokasi (untuk cuaca)</label><input type="text" data-k="city">
+  <label>Zona waktu</label>
+  <select data-k="tzMode" id="tzMode"><option value="fixed">Tetapkan manual (disarankan)</option><option value="device">Ikut pengaturan jam STB</option></select>
+  <select data-k="tzOffsetMin" data-num style="margin-top:8px"><option value="420">WIB (UTC+7)</option><option value="480">WITA (UTC+8)</option><option value="540">WIT (UTC+9)</option></select>
+  <p class="hint">Disarankan manual, karena banyak STB zona waktunya salah setelah dinyalakan.</p>
+  <div class="g2">
+    <div><label>Ihtiyat (menit)</label><input type="number" data-k="ihtiyat" min="0" max="10"><p class="hint">Kemenag RI memakai +2 menit.</p></div>
+    <div><label>Imsak sebelum Subuh (menit)</label><input type="number" data-k="imsakMinutes" min="0" max="30"></div>
+  </div>
+  <label>Koreksi manual per waktu (menit, boleh negatif)</label>
+  <div class="g5" id="adjGrid"></div>
+  <label>Koreksi tanggal Hijriah</label>
+  <select data-k="hijriOffset" data-num><option value="-2">-2 hari</option><option value="-1">-1 hari</option><option value="0">Sesuai kalender Umm al-Qura</option><option value="1">+1 hari</option><option value="2">+2 hari</option></select>
+  <p class="hint">Dipakai jika tanggal Hijriah berbeda dengan ketetapan pemerintah (sidang isbat).</p>
+</div></details>
+
+<details><summary>&#9201;&#65039; Iqomah &amp; Layar Sedang Shalat</summary><div class="in">
+  <p class="hint" style="margin:0 0 8px">Menit menunggu dari adzan sampai iqomah, dan lama animasi &ldquo;sedang shalat&rdquo; setelah iqomah &mdash; bisa berbeda tiap waktu shalat.</p>
+  <table id="iqTable"><tr><th>Waktu</th><th>Adzan&rarr;Iqomah (menit)</th><th>Layar shalat (menit)</th></tr></table>
+  <label class="chk"><input type="checkbox" data-k="jumat.enabled"><span>Dzuhur hari Jumat = Shalat Jumat (pengaturan khusus)</span></label>
+  <div class="g2" id="jumatBox"><div><label>Adzan &rarr; shalat Jumat (menit)</label><input type="number" data-k="jumat.wait" min="0" max="120"></div>
+  <div><label>Layar shalat Jumat (menit)</label><input type="number" data-k="jumat.duration" min="0" max="120"></div></div>
+  <label>Tampilan hitung mundur iqomah</label>
+  <select data-k="iqamahView"><option value="full">Layar penuh (cincin hitung mundur)</option><option value="panel">Hanya di kotak kanan</option></select>
+  <label>Tampilan saat shalat</label>
+  <select data-k="shalatView"><option value="animation">Animasi &ldquo;Sedang Shalat&rdquo;</option><option value="black">Layar hitam (hemat listrik, tanpa cahaya)</option></select>
+  <label class="chk"><input type="checkbox" data-k="iqamahBell"><span>Bunyi bel pendek saat iqomah tiba</span></label>
+</div></details>
+
+<details><summary>&#128266; Adzan &amp; Murottal</summary><div class="in">
+  <label>Adzan berbunyi otomatis pada:</label>
+  <div id="adzanChecks"></div>
+  <label>File adzan (semua waktu)</label>
+  <div class="row"><div class="t" id="adzanName" style="font-size:13px;color:var(--mut)"></div><button class="sec" data-pick="adzan.audio" style="flex:none">Pilih MP3</button><button class="del" data-clear="adzan.audio" style="flex:none">Hapus</button></div>
+  <label>File adzan khusus Subuh (opsional)</label>
+  <div class="row"><div class="t" id="adzanFajrName" style="font-size:13px;color:var(--mut)"></div><button class="sec" data-pick="adzan.audioFajr" style="flex:none">Pilih MP3</button><button class="del" data-clear="adzan.audioFajr" style="flex:none">Hapus</button></div>
+  <div class="prog" id="adzanProg"><i></i></div>
+  <div class="g2">
+    <div><label>Volume adzan: <span id="vAdz"></span>%</label><input type="range" data-k="adzan.volume" min="10" max="100"></div>
+    <div><label>Jika file adzan kosong</label><select data-k="adzan.fallback"><option value="bell">Bunyi bel</option><option value="none">Senyap</option></select></div>
+  </div>
+  <hr style="border:none;border-top:1px solid var(--line);margin:18px 0 6px">
+  <label class="chk"><input type="checkbox" data-k="murottal.enabled"><span><b>Aktifkan Murottal</b> sebelum adzan</span></label>
+  <div class="g2">
+    <div><label>Mulai berapa menit sebelum adzan</label><input type="number" data-k="murottal.minutes" min="1" max="60"></div>
+    <div><label>Volume: <span id="vMur"></span>%</label><input type="range" data-k="murottal.volume" min="10" max="100"></div>
+  </div>
+  <label>Murottal diputar sebelum:</label><div id="murChecks"></div>
+  <label>Daftar murottal (diputar berurutan, lalu mengulang)</label>
+  <div class="g2"><button class="sec" data-pick="murottal.tracks">+ Upload MP3 dari HP/PC</button><button class="sec" id="btnMurUrl">+ Tambah dari link internet</button></div>
+  <div class="prog" id="murProg"><i></i></div>
+  <div id="trackList"></div>
+  <p class="hint">Murottal berhenti otomatis saat adzan masuk. Tidak ada batas ukuran file (maks. 120 MB per file), tersimpan di memori STB.</p>
+</div></details>
+
+<details><summary>&#128444;&#65039; Foto / Pamflet Slideshow</summary><div class="in">
+  <div class="g2">
+    <div><label>Ganti foto tiap (detik)</label><input type="number" data-k="photoSec" min="3" max="120"></div>
+    <div><label>Ukuran gambar</label><select data-k="photoFit"><option value="contain">Pas (tidak terpotong)</option><option value="cover">Penuh (bisa terpotong)</option></select></div>
+  </div>
+  <label>Keterangan foto berikutnya (opsional)</label><input type="text" id="slideCap">
+  <div style="margin-top:10px"><button class="sec full" data-pick="slides">+ Tambah Foto / Pamflet (bisa pilih banyak)</button></div>
+  <div class="prog" id="slidesProg"><i></i></div>
+  <div id="slideList"></div>
+  <p class="hint">Kosongkan semua foto agar panel info tampil selebar penuh.</p>
+</div></details>
+
+<details><summary>&#128226; Info Masjid, Agenda &amp; QR Donasi</summary><div class="in">
+  <label>Ganti kartu info tiap (detik)</label><input type="number" data-k="infoSec" min="4" max="120">
+  <label>Tambah slide info</label>
+  <input type="text" id="infoT" placeholder="Judul (mis. Kajian Rutin Ba'da Maghrib)">
+  <textarea id="infoD" placeholder="Isi, satu baris per kalimat" style="margin-top:8px"></textarea>
+  <button class="sec full" id="btnInfo" style="margin-top:8px">+ Tambah Info</button>
+  <div id="infoList"></div>
+  <hr style="border:none;border-top:1px solid var(--line);margin:18px 0 6px">
+  <label>Tambah agenda kegiatan</label>
+  <div class="g2"><input type="text" id="agT" placeholder="Waktu (Ahad, 06.00 WIB)"><input type="text" id="agN" placeholder="Nama kegiatan"></div>
+  <button class="sec full" id="btnAg" style="margin-top:8px">+ Tambah Agenda</button>
+  <div id="agList"></div>
+  <hr style="border:none;border-top:1px solid var(--line);margin:18px 0 6px">
+  <label>QR Donasi / QRIS</label>
+  <div class="row"><img id="qrPrev" class="prev" alt="" style="background:#fff"><div style="display:flex;flex-direction:column;gap:8px"><button class="sec" data-pick="qr.image">Upload gambar QR</button><button class="del" data-clear="qr.image">Hapus QR</button></div></div>
+  <label>Judul di bawah QR</label><input type="text" data-k="qr.title">
+  <label>Keterangan kecil</label><input type="text" data-k="qr.sub">
+</div></details>
+
+<details><summary>&#128214; Mutiara Hadits</summary><div class="in">
+  <label class="chk"><input type="checkbox" data-k="hadithEnabled"><span>Tampilkan kotak hadits</span></label>
+  <label>Ganti tiap (detik)</label><input type="number" data-k="hadithSec" min="5" max="300">
+  <label>Tambah hadits / kutipan</label>
+  <textarea id="hdT" placeholder="Isi hadits / kutipan"></textarea>
+  <input type="text" id="hdS" placeholder="Sumber (HR. Bukhari / nama penceramah)" style="margin-top:8px">
+  <button class="sec full" id="btnHd" style="margin-top:8px">+ Tambah</button>
+  <div id="hdList"></div>
+  <div style="margin-top:10px"><button class="mini" id="btnHdReset">Pulihkan daftar hadits bawaan</button></div>
+</div></details>
+
+<details><summary>&#127769; Hari Penting Islam (hitung mundur)</summary><div class="in">
+  <p class="hint" style="margin:0 0 6px">Pilih yang ingin ditampilkan di pojok kanan atas layar TV.</p>
+  <div id="holChecks"></div>
+  <div class="g2"><div><label>Maks. ditampilkan</label><input type="number" data-k="holidayMax" min="1" max="12"></div><div><label>Ganti tiap (detik)</label><input type="number" data-k="holidaySec" min="3" max="60"></div></div>
+  <label>Acara khusus (tanggal Masehi)</label>
+  <div class="g2"><input type="text" id="ceN" placeholder="Nama acara"><input type="date" id="ceD"></div>
+  <button class="sec full" id="btnCe" style="margin-top:8px">+ Tambah Acara</button>
+  <div id="ceList"></div>
+</div></details>
+
+<details><summary>&#128564; Tidur Otomatis (Layar Mati &amp; Nyala)</summary><div class="in">
+  <p class="hint" style="margin:0 0 8px">Pada jam tidur layar dimatikan, pada jam bangun layar dinyalakan lagi. Contoh: mati 21:00, nyala 03:00.</p>
+  <label class="chk"><input type="checkbox" data-k="sleep.enabled"><span>Aktifkan tidur otomatis</span></label>
+  <div class="g2"><div><label>Jam mati</label><input type="time" data-k="sleep.off"></div>
+  <div><label>Jam nyala</label><input type="time" data-k="sleep.on"></div></div>
+  <label>Cara mematikan</label>
+  <select data-k="sleep.mode"><option value="lock">Matikan layar sungguhan (STB tidur) + layar hitam</option><option value="black">Layar hitam saja (STB tetap menyala)</option></select>
+  <label>Setelah tekan tombol remote saat jam tidur, layar tampil selama (detik)</label>
+  <input type="number" data-k="sleep.tempWakeSec" min="10" max="900">
+  <div class="hint" id="sleepWarn" style="margin-top:8px"></div>
+  <label>Izin mematikan layar di perangkat: <b id="sleepPerm">memeriksa&hellip;</b></label>
+  <div class="g2"><button class="sec" id="btnSleepPerm">&#128274; Beri izin di TV</button><button class="sec" id="btnSleepTest">&#128564; Tes matikan layar</button></div>
+  <p class="hint">Tekan <b>Beri izin di TV</b>, lalu di layar TV pilih <b>Aktifkan</b> memakai remote. Cukup sekali. Tes layar mati: bangunkan lagi dengan remote.</p>
+  <p class="hint"><b>Agar TV ikut mati/nyala:</b> aktifkan <b>HDMI-CEC</b> di STB dan TV (nama lain: Anynet+, Bravia Sync, Simplink, EasyLink). Bila TV tidak ikut, atur juga timer bawaan TV atau pakai stop kontak timer. Saat jam tidur, adzan tetap berbunyi tetapi layar tidak tampil &mdash; sebaiknya jam tidur tidak melewati waktu shalat.</p>
+</div></details>
+
+<details><summary>&#128250; Slide Layar Penuh (Hitung Mundur &amp; Live Makkah)</summary><div class="in">
+  <p class="hint" style="margin:0 0 8px">Tampilan utama bergantian dengan slide layar penuh berbingkai hijau-emas. Slide tidak muncul saat adzan, iqomah, dan shalat.</p>
+  <label class="chk"><input type="checkbox" data-k="fullscreen.enabled"><span>Aktifkan slide layar penuh</span></label>
+  <label>Lama tampilan utama sebelum slide (detik)</label><input type="number" data-k="fullscreen.mainSec" min="10" max="900">
+  <label class="chk"><input type="checkbox" data-k="fullscreen.countdown.enabled"><span>Slide hitung mundur adzan + jam analog</span></label>
+  <div class="g2"><div><label>Lama tampil (detik)</label><input type="number" data-k="fullscreen.countdown.sec" min="5" max="600"></div>
+  <div><label>Angka jam analog</label><select data-k="fullscreen.clockDigits"><option value="arab">Arab (&#1633; &#1634; &#1635;)</option><option value="latin">Latin (1 2 3)</option></select></div></div>
+  <label class="chk"><input type="checkbox" data-k="fullscreen.live.enabled"><span>Slide live streaming Masjidil Haram</span></label>
+  <label>Link siaran langsung</label><input type="text" data-k="fullscreen.live.url" placeholder="https://www.youtube.com/watch?v=... atau link .m3u8">
+  <p class="hint" style="margin:4px 0 0">Bisa: link video/live YouTube (watch, youtu.be, /live/), link channel <b>youtube.com/channel/UC...</b>, atau link langsung .m3u8 / .mp4. Link berbentuk <b>@nama</b> tidak bisa. Tidak semua siaran mengizinkan diputar di aplikasi lain.</p>
+  <label>Judul di atas video</label><input type="text" data-k="fullscreen.live.title">
+  <div class="g2"><div><label>Lama tampil (detik)</label><input type="number" data-k="fullscreen.live.sec" min="15" max="3600"></div>
+  <div style="align-self:end"><label class="chk"><input type="checkbox" data-k="fullscreen.live.muted"><span>Tanpa suara</span></label></div></div>
+  <div class="g2" style="margin-top:10px"><button class="sec" id="btnFsCd">&#9654; Tes hitung mundur</button><button class="sec" id="btnFsLive">&#9654; Tes live</button></div>
+  <p class="hint">Simpan dulu, lalu tekan tes. Slide tampil di TV selama 25 detik.</p>
+</div></details>
+
+<details><summary>&#127912; Tampilan &amp; Teks Berjalan</summary><div class="in">
+  <label>Gambar latar (foto masjid)</label>
+  <img id="bgPrev" class="prevbg" alt="">
+  <div class="g2" style="margin-top:8px"><button class="sec" data-pick="bgImage">Ganti latar</button><button class="del" data-clear="bgImage">Latar bawaan</button></div>
+  <label>Kepekatan kotak: <span id="vOp"></span>%</label><input type="range" data-k="cardOpacity" min="20" max="98">
+  <label>Kegelapan latar: <span id="vDim"></span>%</label><input type="range" data-k="bgDim" min="0" max="80">
+  <label>Kalibrasi layar TV (jika tampilan terpotong / tidak pas)</label>
+  <p class="hint" style="margin:0 0 6px">Simpan dulu, lalu tekan tombol garis uji: garis merah harus terlihat utuh di keempat sisi TV.</p>
+  <label>Skala tampilan: <span id="vSc"></span>%</label><input type="range" data-k="screen.scale" min="40" max="120">
+  <div class="g2"><div><label>Geser kanan (+) / kiri (&minus;)</label><input type="number" data-k="screen.x" step="10"></div>
+  <div><label>Geser bawah (+) / atas (&minus;)</label><input type="number" data-k="screen.y" step="10"></div></div>
+  <button class="sec full" id="btnCalib" style="margin-top:10px">&#128208; Tampilkan garis uji di TV (40 detik)</button>
+  <label>Teks berjalan di pita bawah (kosongkan jika tidak perlu)</label>
+  <textarea data-k="runningText"></textarea>
+</div></details>
+
+<details class="local-only"><summary>&#9729; Remote Cloud (kontrol dari mana saja)</summary><div class="in">
+  <p class="hint" style="margin:0 0 8px">Sambungkan TV ke aplikasi Remote agar bisa diatur dari internet oleh admin ber-akun 2 langkah. Bagian ini hanya bisa diubah dari WiFi masjid.</p>
+  <p>Status: <b id="cloudStat">memeriksa&hellip;</b></p>
+  <label>Alamat server Remote</label><input type="text" id="cloudServer" placeholder="https://jadwal-shalat-remote.xxx.workers.dev">
+  <label>Kode pairing (dari aplikasi Remote &rarr; Tambah TV)</label><input type="text" id="cloudCode" autocomplete="off" placeholder="XXXX-XXXX">
+  <div class="g2" style="margin-top:10px"><button class="sec" id="btnCloudLink">&#128279; Hubungkan</button><button class="sec" id="btnCloudUnlink">&#10060; Putuskan</button></div>
+  <p class="hint">Setelah terhubung, TV tampil <b>online</b> di aplikasi Remote dalam beberapa detik. Kode berlaku 15 menit dan sekali pakai.</p>
+</div></details>
+
+<details class="local-only"><summary>&#128274; Keamanan &amp; Perangkat</summary><div class="in">
+  <label>Password lama</label><input type="password" id="pwOld" autocomplete="off">
+  <label>Password baru (min. 4 karakter)</label><input type="password" id="pwNew" autocomplete="off">
+  <button class="sec full" id="btnPw" style="margin-top:10px">Ganti Password</button>
+  <hr style="border:none;border-top:1px solid var(--line);margin:18px 0 6px">
+  <label class="chk"><input type="checkbox" data-k="launcherHome"><span>Jadikan aplikasi ini layar utama (launcher) STB</span></label>
+  <p class="hint">Setelah disimpan, tekan tombol Home di remote lalu pilih &ldquo;Jadwal Shalat&rdquo; &rarr; &ldquo;Selalu&rdquo;. Cara paling andal agar langsung tampil setiap STB dinyalakan.</p>
+  <hr style="border:none;border-top:1px solid var(--line);margin:18px 0 6px">
+  <div class="g2"><button class="sec" id="btnBackup">Unduh cadangan</button><button class="sec" id="btnRestore">Pulihkan cadangan</button></div>
+  <input type="file" id="fileRestore" accept=".json,application/json" style="display:none">
+  <p class="hint">Cadangan hanya berisi pengaturan teks; gambar &amp; audio tetap di STB.</p>
+  <div style="margin-top:14px"><button class="del full" id="btnReset" style="padding:12px">Reset total (hapus semua pengaturan &amp; file)</button></div>
+</div></details>
+
+<div id="bar"><div class="w"><span id="dirty">&#9679; belum disimpan</span><button class="gold" id="btnSave">&#128640; Simpan &amp; Terapkan ke TV</button></div></div>
+</div>
+<input type="file" id="picker" style="display:none">
+<script src="shared.js"></script>
+<script>
+(function () {
+'use strict';
+var SHn = window.SH, $ = function (id) { return document.getElementById(id); };
+var REMOTE = !!window.BO_REMOTE;   // dibuka lewat aplikasi Remote (internet): login ditangani server remote
+var token = ''; try { token = localStorage.getItem('bo_token') || ''; } catch (e) { }
+if (REMOTE) { token = 'remote'; document.documentElement.className = 'remote'; }
+var cfg = SHn.withDefaults({}), dirty = false, ready = false;
+
+/* ---------- util ---------- */
+function toast(msg, err) { var t = $('toast'); t.textContent = msg; t.className = err ? 'err' : ''; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function () { t.style.display = 'none'; }, err ? 4500 : 2200); }
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function getPath(o, p) { return p.split('.').reduce(function (a, k) { return a == null ? a : a[k]; }, o); }
+function setPath(o, p, v) { var ks = p.split('.'), l = ks.pop(); var t = ks.reduce(function (a, k) { return a[k]; }, o); t[l] = v; }
+function markDirty() { dirty = true; $('dirty').style.display = 'inline'; renderTimes(); }
+function api(path, opt) {
+  opt = opt || {}; var h = opt.headers || {}; if (token) h['X-Token'] = token; h['X-BO'] = '1';
+  if (opt.json !== undefined) { h['Content-Type'] = 'application/json'; opt.body = JSON.stringify(opt.json); }
+  return fetch(path, { method: opt.method || (opt.body ? 'POST' : 'GET'), headers: h, body: opt.body, cache: 'no-store' }).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (j) {
+      if (r.status === 401 && path !== '/api/login') { showLogin('Sesi habis, silakan masuk lagi.'); }
+      if (!r.ok) { var e = new Error(j.error || ('Kesalahan ' + r.status)); e.status = r.status; throw e; }
+      return j;
+    });
+  });
+}
+function fname(u) { return u ? decodeURIComponent(String(u).split('/').pop()) : ''; }
+
+/* ---------- login ---------- */
+function showLogin(msg) { $('login').style.display = 'block'; $('app').style.display = 'none'; $('loginErr').textContent = msg || ''; token = ''; try { localStorage.removeItem('bo_token'); } catch (e) { } }
+function doLogin() {
+  var pw = $('pw').value; if (!pw) return;
+  api('/api/login', { json: { password: pw } }).then(function (r) {
+    token = r.token; try { localStorage.setItem('bo_token', token); } catch (e) { }
+    $('pw').value = ''; start(r.defaultPassword);
+  }).catch(function (e) { $('loginErr').textContent = e.status === 401 ? 'Password salah.' : 'Tidak bisa terhubung ke TV.'; });
+}
+$('btnLogin').onclick = doLogin; $('pw').onkeydown = function (e) { if (e.keyCode === 13) doLogin(); };
+$('btnLogout').onclick = function () { showLogin(''); };
+
+function start(defaultPw) {
+  $('login').style.display = 'none'; $('app').style.display = 'block';
+  api('/api/config').then(function (c) { cfg = SHn.withDefaults(c); ready = true; bindAll(); dirty = false; $('dirty').style.display = 'none'; });
+  loadSleepPerm(); loadCloud();
+  api('/api/ping').then(function (p) { $('sub').textContent = 'TV: http://' + p.ip + ':' + p.port; $('defpw').style.display = p.defaultPassword ? 'block' : 'none'; }).catch(function () { });
+}
+
+/* ---------- pengikatan field ---------- */
+function bindAll() {
+  document.querySelectorAll('[data-k]').forEach(function (n) {
+    var v = getPath(cfg, n.getAttribute('data-k'));
+    if (n.type === 'checkbox') n.checked = !!v; else n.value = (v == null ? '' : v);
+  });
+  buildDynamic(); renderAll(); syncRangeLabels(); renderTimes();
+}
+document.addEventListener('input', onField); document.addEventListener('change', onField);
+function onField(e) {
+  var n = e.target, k = n.getAttribute && n.getAttribute('data-k'); if (!k || !ready) return;
+  var v;
+  if (n.type === 'checkbox') v = n.checked;
+  else if (n.type === 'number' || n.type === 'range' || n.hasAttribute('data-num')) { v = n.value === '' ? 0 : Number(n.value); if (isNaN(v)) v = 0; }
+  else v = n.value;
+  setPath(cfg, k, v); syncRangeLabels(); markDirty();
+}
+function sleepMinB(t) { var m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : -1; }
+function renderSleepWarn() {
+  var s = cfg.sleep, w = $('sleepWarn'); if (!w) return; w.textContent = ''; if (!s || !s.enabled) return;
+  var a = sleepMinB(s.off), b = sleepMinB(s.on); if (a < 0 || b < 0 || a === b) { w.textContent = 'Jam mati dan jam nyala belum benar.'; return; }
+  var t = SHn.scheduleFor(cfg, SHn.dayStart(SHn.localMs(cfg))), hit = [];
+  SHn.ADZAN_PRAYERS.forEach(function (k) { var m = t[k]; if (a < b ? (m >= a && m < b) : (m >= a || m < b)) hit.push(SHn.PRAYER_LABEL[k] + ' ' + SHn.hhmm(m)); });
+  w.textContent = hit.length ? '\u26A0 Waktu berikut jatuh di jam tidur (layar tidak tampil): ' + hit.join(', ') + '.' : '\u2714 Tidak ada waktu adzan di jam tidur.';
+}
+function loadSleepPerm() {
+  api('/api/ping').then(function (p) { var e = $('sleepPerm'), s = p.sleep; e.textContent = !s ? 'tidak diketahui' : s.admin ? 'AKTIF' : (s.canAdmin ? 'belum diberikan' : 'tidak didukung perangkat (pakai layar hitam)'); e.style.color = s && s.admin ? '#2e9e5b' : '#c0392b'; }).catch(function () { });
+}
+function syncRangeLabels() { renderSleepWarn(); $('vAdz').textContent = cfg.adzan.volume; $('vMur').textContent = cfg.murottal.volume; $('vOp').textContent = cfg.cardOpacity; $('vDim').textContent = cfg.bgDim; $('vSc').textContent = cfg.screen.scale; }
+
+function buildDynamic() {
+  var g = $('adjGrid'); g.innerHTML = '';
+  SHn.PRAYERS.forEach(function (k) { var d = el('div'); d.appendChild(el('label', null, SHn.PRAYER_LABEL[k])); var i = el('input'); i.type = 'number'; i.setAttribute('data-k', 'adjust.' + k); i.value = cfg.adjust[k]; d.appendChild(i); g.appendChild(d); });
+  var t = $('iqTable'); while (t.rows.length > 1) t.deleteRow(1);
+  SHn.ADZAN_PRAYERS.forEach(function (k) {
+    var r = t.insertRow(); r.insertCell().textContent = SHn.PRAYER_LABEL[k];
+    ['iqamah', 'shalat'].forEach(function (grp) { var c = r.insertCell(), i = el('input'); i.type = 'number'; i.min = 0; i.max = 120; i.setAttribute('data-k', grp + '.' + k); i.value = cfg[grp][k]; c.appendChild(i); });
+  });
+  var ac = $('adzanChecks'); ac.innerHTML = ''; var mc = $('murChecks'); mc.innerHTML = '';
+  SHn.ADZAN_PRAYERS.forEach(function (k) {
+    [[ac, 'adzan.enabled.'], [mc, 'murottal.prayers.']].forEach(function (p) {
+      var l = el('label', 'chk'), i = el('input'); i.type = 'checkbox'; i.setAttribute('data-k', p[1] + k); i.checked = !!getPath(cfg, p[1] + k);
+      l.appendChild(i); l.appendChild(el('span', null, SHn.PRAYER_LABEL[k])); p[0].appendChild(l);
+    });
+  });
+  var hc = $('holChecks'); hc.innerHTML = '';
+  SHn.HOLIDAYS.forEach(function (h) {
+    var l = el('label', 'chk'), i = el('input'); i.type = 'checkbox'; i.setAttribute('data-k', 'holidays.' + h.id); i.checked = !!cfg.holidays[h.id];
+    l.appendChild(i); l.appendChild(el('span', null, h.name + ' (' + h.d + ' ' + SHn.HIJRI_MONTHS[h.m - 1] + ')')); hc.appendChild(l);
+  });
+  var sp = $('simPrayer'); sp.innerHTML = ''; SHn.ADZAN_PRAYERS.forEach(function (k) { var o = el('option', null, SHn.PRAYER_LABEL[k]); o.value = k; sp.appendChild(o); });
+}
+
+/* ---------- daftar ---------- */
+function listItem(parent, textNodes, onDel, extra) {
+  var it = el('div', 'item');
+  if (extra) it.appendChild(extra);
+  var t = el('div', 't'); textNodes.forEach(function (n) { t.appendChild(typeof n === 'string' ? document.createTextNode(n) : n); }); it.appendChild(t);
+  var up = null;
+  var b = el('button', 'del', 'Hapus'); b.onclick = function () { onDel(); markDirty(); renderAll(); };
+  it.appendChild(b); parent.appendChild(it); return it;
+}
+function moveBtn(arr, i) {
+  if (i === 0) return null; var b = el('button', 'mini', '↑'); b.onclick = function () { var x = arr.splice(i, 1)[0]; arr.splice(i - 1, 0, x); markDirty(); renderAll(); }; return b;
+}
+function renderAll() {
+  $('logoPrev').src = cfg.logo || 'logo-default.svg';
+  $('bgPrev').src = cfg.bgImage || 'bg-default.svg';
+  $('qrPrev').src = cfg.qr.image || '';
+  $('adzanName').textContent = cfg.adzan.audio ? '✅ ' + fname(cfg.adzan.audio) : 'belum ada file';
+  $('adzanFajrName').textContent = cfg.adzan.audioFajr ? '✅ ' + fname(cfg.adzan.audioFajr) : 'belum ada file';
+
+  var L = $('slideList'); L.innerHTML = '';
+  cfg.slides.forEach(function (s, i) { var im = el('img'); im.src = s.image; var m = moveBtn(cfg.slides, i);
+    var it = listItem(L, [s.caption || ('Foto #' + (i + 1))], function () { cfg.slides.splice(i, 1); }, im); if (m) it.insertBefore(m, it.lastChild); });
+  L = $('trackList'); L.innerHTML = '';
+  cfg.murottal.tracks.forEach(function (s, i) { var m = moveBtn(cfg.murottal.tracks, i);
+    var it = listItem(L, [(i + 1) + '. ', s.name || fname(s.url)], function () { cfg.murottal.tracks.splice(i, 1); }); if (m) it.insertBefore(m, it.lastChild); });
+  L = $('infoList'); L.innerHTML = '';
+  cfg.infos.forEach(function (s, i) { var b = el('b', null, s.title || '(tanpa judul)'); listItem(L, [b, el('br'), (s.desc || '').replace(/\n/g, ' • ')], function () { cfg.infos.splice(i, 1); }); });
+  L = $('agList'); L.innerHTML = '';
+  cfg.agendas.forEach(function (s, i) { listItem(L, [el('b', null, s.time || ''), ' — ' + (s.title || '')], function () { cfg.agendas.splice(i, 1); }); });
+  L = $('hdList'); L.innerHTML = '';
+  cfg.hadiths.forEach(function (s, i) { listItem(L, ['“' + s.text + '” ', el('b', null, '(' + (s.source || '') + ')')], function () { cfg.hadiths.splice(i, 1); }); });
+  L = $('ceList'); L.innerHTML = '';
+  cfg.customEvents.forEach(function (s, i) { listItem(L, [el('b', null, s.date), ' — ' + s.name], function () { cfg.customEvents.splice(i, 1); }); });
+}
+
+/* ---------- jadwal hari ini ---------- */
+function renderTimes() {
+  if (!ready) return;
+  var box = $('times'); box.innerHTML = '';
+  try {
+    var lms = SHn.localMs(cfg), t = SHn.scheduleFor(cfg, SHn.dayStart(lms));
+    SHn.PRAYERS.forEach(function (k) { var d = el('div', null, SHn.PRAYER_LABEL[k]); d.appendChild(el('b', null, SHn.hhmm(t[k]))); box.appendChild(d); });
+    var d = new Date(lms); $('todayInfo').textContent = SHn.DAYS[d.getUTCDay()] + ', ' + d.getUTCDate() + ' ' + SHn.MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear() + ' • ' + (cfg.city || '');
+  } catch (e) { }
+  $('cityNow').textContent = 'Lokasi aktif: ' + cfg.city + ' (' + cfg.lat + ', ' + cfg.lon + ')';
+}
+
+/* ---------- upload ---------- */
+function xhrUpload(blob, name, prog) {
+  return new Promise(function (res, rej) {
+    var x = new XMLHttpRequest(); x.open('POST', '/api/upload?name=' + encodeURIComponent(name)); x.setRequestHeader('X-Token', token); x.setRequestHeader('X-BO', '1');
+    var bar = prog ? prog.firstElementChild : null; if (prog) { prog.style.display = 'block'; bar.style.width = '0'; }
+    x.upload.onprogress = function (e) { if (bar && e.lengthComputable) bar.style.width = (100 * e.loaded / e.total) + '%'; };
+    x.onload = function () { if (prog) prog.style.display = 'none'; var j = {}; try { j = JSON.parse(x.responseText); } catch (e) { } if (x.status === 200 && j.url) res(j.url); else { if (x.status === 401) showLogin('Sesi habis.'); rej(new Error(j.error || ('Upload gagal (' + x.status + ')'))); } };
+    x.onerror = function () { if (prog) prog.style.display = 'none'; rej(new Error('Koneksi ke TV terputus')); };
+    x.send(blob);
+  });
+}
+function prepImage(file, maxW, maxH, png) {
+  if (/svg|gif/.test(file.type)) return Promise.resolve({ blob: file, name: file.name });
+  return new Promise(function (res, rej) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      var r = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight, 1), c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * r); c.height = Math.round(img.naturalHeight * r);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      c.toBlob(function (b) { res({ blob: b, name: png ? 'img.png' : 'img.jpg' }); }, png ? 'image/png' : 'image/jpeg', 0.86);
+    };
+    img.onerror = function () { rej(new Error('Gambar tidak bisa dibaca')); }; img.src = url;
+  });
+}
+var pickTarget = '';
+document.addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('[data-pick],[data-clear]') : null; if (!b) return;
+  if (b.hasAttribute('data-clear')) { setPath(cfg, b.getAttribute('data-clear'), ''); markDirty(); renderAll(); return; }
+  pickTarget = b.getAttribute('data-pick');
+  var p = $('picker'); p.value = '';
+  var isAudio = /audio|tracks/.test(pickTarget); p.accept = isAudio ? 'audio/*,.mp3,.m4a,.ogg,.wav,.aac' : 'image/*'; p.multiple = (pickTarget === 'slides' || pickTarget === 'murottal.tracks');
+  p.click();
+});
+$('picker').onchange = function () {
+  var files = Array.prototype.slice.call(this.files || []); if (!files.length) return;
+  var target = pickTarget, prog = target === 'slides' ? $('slidesProg') : (target === 'murottal.tracks' ? $('murProg') : (/^adzan/.test(target) ? $('adzanProg') : null));
+  var chain = Promise.resolve();
+  files.forEach(function (f) {
+    chain = chain.then(function () {
+      if (target === 'slides') return prepImage(f, 1400, 1800, false).then(function (p) { return xhrUpload(p.blob, p.name, prog); }).then(function (u) { cfg.slides.push({ image: u, caption: $('slideCap').value.trim() }); $('slideCap').value = ''; });
+      if (target === 'murottal.tracks') return xhrUpload(f, f.name, prog).then(function (u) { cfg.murottal.tracks.push({ name: f.name.replace(/\.[^.]+$/, ''), url: u }); });
+      if (/^adzan\./.test(target)) return xhrUpload(f, f.name, prog).then(function (u) { setPath(cfg, target, u); });
+      var big = target === 'bgImage', png = (target === 'logo' || target === 'qr.image');
+      return prepImage(f, big ? 1920 : (target === 'logo' ? 512 : 700), big ? 1080 : (target === 'logo' ? 512 : 700), png).then(function (p) { return xhrUpload(p.blob, p.name); }).then(function (u) { setPath(cfg, target, u); });
+    });
+  });
+  chain.then(function () { markDirty(); renderAll(); toast('File terunggah ✔ — jangan lupa tekan Simpan'); }).catch(function (e) { toast(e.message, true); });
+};
+
+/* ---------- tombol tambah ---------- */
+$('btnInfo').onclick = function () { var t = $('infoT').value.trim(), d = $('infoD').value.trim(); if (!t && !d) return; cfg.infos.push({ title: t, desc: d }); $('infoT').value = ''; $('infoD').value = ''; markDirty(); renderAll(); };
+$('btnAg').onclick = function () { var t = $('agT').value.trim(), n = $('agN').value.trim(); if (!n) return; cfg.agendas.push({ time: t, title: n }); $('agT').value = ''; $('agN').value = ''; markDirty(); renderAll(); };
+$('btnHd').onclick = function () { var t = $('hdT').value.trim(); if (!t) return; cfg.hadiths.push({ text: t, source: $('hdS').value.trim() }); $('hdT').value = ''; $('hdS').value = ''; markDirty(); renderAll(); };
+$('btnHdReset').onclick = function () { if (confirm('Ganti seluruh daftar dengan hadits bawaan?')) { cfg.hadiths = SHn.clone(SHn.DEFAULT_HADITHS); markDirty(); renderAll(); } };
+$('btnCe').onclick = function () { var n = $('ceN').value.trim(), d = $('ceD').value; if (!n || !d) return; cfg.customEvents.push({ name: n, date: d }); $('ceN').value = ''; markDirty(); renderAll(); };
+$('btnMurUrl').onclick = function () { var u = prompt('Tempel link langsung ke file MP3 (https://...)'); if (!u || !/^https?:\/\//.test(u)) return; var n = prompt('Nama murottal (opsional)') || fname(u); cfg.murottal.tracks.push({ name: n, url: u }); markDirty(); renderAll(); };
+
+/* ---------- cari kota ---------- */
+var TZ = { 'Asia/Jakarta': 420, 'Asia/Pontianak': 420, 'Asia/Makassar': 480, 'Asia/Jayapura': 540 };
+$('btnCity').onclick = searchCity; $('cityQ').onkeydown = function (e) { if (e.keyCode === 13) searchCity(); };
+function searchCity() {
+  var q = $('cityQ').value.trim(); if (!q) return; var box = $('citySug'); box.style.display = 'block'; box.innerHTML = ''; box.appendChild(el('div', null, 'Mencari…'));
+  fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(q) + '&count=8&language=id&countryCode=ID').then(function (r) { return r.json(); }).then(function (j) {
+    box.innerHTML = ''; var rs = j.results || []; if (!rs.length) { box.appendChild(el('div', null, 'Tidak ditemukan. Isi lintang/bujur secara manual.')); return; }
+    rs.forEach(function (r) {
+      var label = [r.name, r.admin2, r.admin1].filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join(', ');
+      var d = el('div', null, label + '  (' + r.latitude.toFixed(3) + ', ' + r.longitude.toFixed(3) + ')');
+      d.onclick = function () {
+        cfg.city = [r.name, r.admin1].filter(Boolean).join(', '); cfg.lat = +r.latitude.toFixed(4); cfg.lon = +r.longitude.toFixed(4);
+        if (TZ[r.timezone]) { cfg.tzOffsetMin = TZ[r.timezone]; cfg.tzMode = 'fixed'; }
+        box.style.display = 'none'; bindAll(); markDirty();
+      };
+      box.appendChild(d);
+    });
+  }).catch(function () { box.innerHTML = ''; box.appendChild(el('div', null, 'Gagal terhubung ke internet. Isi lintang/bujur manual.')); });
+}
+
+/* ---------- tes ---------- */
+function cmd(o) { api('/api/command', { json: o }).then(function () { toast('Perintah dikirim ke TV'); }).catch(function (e) { toast(e.message, true); }); }
+$('btnSim').onclick = function () { cmd({ type: 'simulate', prayer: $('simPrayer').value, waitSec: +$('simWait').value || 15, durSec: +$('simDur').value || 15 }); };
+$('btnMur').onclick = function () { cmd({ type: 'murottal', seconds: 20 }); };
+$('btnCalib').onclick = function () { cmd({ type: 'calib' }); };
+function loadCloud() { api('/api/ping').then(function (p) { $('cloudStat').textContent = p.cloud && p.cloud.linked ? 'terhubung ke server Remote' : 'belum terhubung'; }).catch(function () { }); }
+$('btnCloudLink').onclick = function () {
+  var sv = $('cloudServer').value.trim().replace(/\/+$/, ''), code = $('cloudCode').value.trim();
+  if (!/^(https:\/\/[A-Za-z0-9.-]+|http:\/\/(127\.0\.0\.1|localhost|192\.168\.[0-9.]+|10\.[0-9.]+))(:\d+)?$/.test(sv)) { toast('Alamat server harus diawali https://', true); return; }
+  if (!code) { toast('Isi kode pairing', true); return; }
+  var x = new XMLHttpRequest(); x.open('POST', sv + '/c/api/pair/claim'); x.setRequestHeader('Content-Type', 'text/plain');
+  x.onload = function () {
+    var j = {}; try { j = JSON.parse(x.responseText); } catch (e) { }
+    if (x.status !== 200 || !j.id) { toast(j.error || 'Gagal terhubung (kode salah/kedaluwarsa)', true); return; }
+    api('/api/cloud', { json: { server: sv, id: j.id, secret: j.secret } }).then(function () {
+      try { localStorage.setItem('cloud_server', sv); } catch (e) { }
+      $('cloudCode').value = ''; cmd({ type: 'cloudrefresh' }); toast('Terhubung: ' + (j.name || 'TV')); loadCloud();
+    }).catch(function (e) { toast(e.message, true); });
+  };
+  x.onerror = function () { toast('Server Remote tidak terjangkau (periksa alamat & internet)', true); };
+  x.send(JSON.stringify({ code: code }));
+};
+$('btnCloudUnlink').onclick = function () {
+  if (!confirm('Putuskan TV dari server Remote? Admin tidak bisa lagi mengontrol dari internet.')) return;
+  api('/api/cloud', { json: { unlink: true } }).then(function () { cmd({ type: 'cloudrefresh' }); toast('Diputus'); loadCloud(); }).catch(function (e) { toast(e.message, true); });
+};
+try { $('cloudServer').value = localStorage.getItem('cloud_server') || ''; } catch (e) { }
+$('btnSleepPerm').onclick = function () { cmd({ type: 'sleepperm' }); setTimeout(loadSleepPerm, 8000); };
+$('btnSleepTest').onclick = function () { if (confirm('Layar TV akan mati sekarang. Lanjutkan?')) cmd({ type: 'sleeptest' }); };
+$('btnFsCd').onclick = function () { cmd({ type: 'fs', which: 'countdown', seconds: 25 }); };
+$('btnFsLive').onclick = function () { cmd({ type: 'fs', which: 'live', seconds: 25 }); };
+$('btnBell').onclick = function () { cmd({ type: 'bell' }); };
+$('btnTv').onclick = function () { window.open('/display.html', '_blank'); };
+
+/* ---------- simpan ---------- */
+$('btnSave').onclick = function () {
+  var b = $('btnSave'); b.disabled = true;
+  api('/api/config', { json: cfg }).then(function () { dirty = false; $('dirty').style.display = 'none'; toast('✔ Tersimpan & diterapkan ke layar TV'); })
+    .catch(function (e) { toast(e.message, true); }).then(function () { b.disabled = false; });
+};
+window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- keamanan ---------- */
+$('btnPw').onclick = function () {
+  api('/api/password', { json: { old: $('pwOld').value, 'new': $('pwNew').value } }).then(function (r) {
+    token = r.token; try { localStorage.setItem('bo_token', token); } catch (e) { }
+    $('pwOld').value = ''; $('pwNew').value = ''; $('defpw').style.display = 'none'; toast('Password diganti ✔');
+  }).catch(function (e) { toast(e.message, true); });
+};
+$('btnBackup').onclick = function () {
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(cfg, null, 1)], { type: 'application/json' }));
+  a.download = 'cadangan-jadwal-shalat.json'; a.click();
+};
+$('btnRestore').onclick = function () { $('fileRestore').click(); };
+$('fileRestore').onchange = function () {
+  var f = this.files[0]; if (!f) return; var r = new FileReader();
+  r.onload = function () { try { cfg = SHn.withDefaults(JSON.parse(r.result)); bindAll(); markDirty(); toast('Cadangan dimuat — tekan Simpan untuk menerapkan'); } catch (e) { toast('File cadangan tidak valid', true); } };
+  r.readAsText(f);
+};
+$('btnReset').onclick = function () {
+  if (!confirm('Hapus SEMUA pengaturan, foto, dan audio di TV?')) return;
+  api('/api/reset', { method: 'POST', json: {} }).then(function () { cfg = SHn.withDefaults({}); bindAll(); dirty = false; $('dirty').style.display = 'none'; toast('Pengaturan direset'); }).catch(function (e) { toast(e.message, true); });
+};
+
+/* ---------- mulai ---------- */
+if (REMOTE) { start(); }
+else if (token) { api('/api/me').then(function () { start(); }).catch(function () { showLogin(''); }); }
+})();
+</script>
+</body>
+</html>

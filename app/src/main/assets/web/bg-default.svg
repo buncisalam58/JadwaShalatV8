@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f4a33"/><stop offset=".5" stop-color="#2a7048"/><stop offset="1" stop-color="#6b6a35"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".6">
+      <stop offset="0" stop-color="#ffd877" stop-opacity=".55"/><stop offset=".55" stop-color="#e0a23a" stop-opacity=".18"/><stop offset="1" stop-color="#e0a23a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6f5a32" stop-opacity=".55"/><stop offset="1" stop-color="#2d2412" stop-opacity=".9"/>
+    </linearGradient>
+    <linearGradient id="arch" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9a441" stop-opacity=".8"/><stop offset="1" stop-color="#8a6420" stop-opacity=".5"/>
+    </linearGradient>
+    <pattern id="star" width="90" height="90" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#f3cf6a" stroke-width="1.2" opacity=".16">
+        <path d="M45 6l9 26 26-9-9 26 26 9-26 9 9 26-26-9-9 26-9-26-26 9 9-26-26-9 26-9-9-26 26 9z"/>
+        <circle cx="45" cy="45" r="14"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="1080" fill="url(#star)"/>
+  <ellipse cx="960" cy="470" rx="900" ry="520" fill="url(#glow)"/>
+  <!-- lengkung masjid kiri-kanan -->
+  <g fill="#06281b" fill-opacity=".62" stroke="url(#arch)" stroke-width="7">
+    <path d="M-40 860V380c0-150 140-250 250-330 110 80 250 180 250 330v480z"/>
+    <path d="M1460 860V380c0-150 140-250 250-330 110 80 250 180 250 330v480z"/>
+    <path d="M520 860V470c0-110 100-190 180-250 80 60 180 140 180 250v390z" fill-opacity=".38"/>
+    <path d="M1040 860V470c0-110 100-190 180-250 80 60 180 140 180 250v390z" fill-opacity=".38"/>
+  </g>
+  <!-- menara -->
+  <g fill="#0a3524" fill-opacity=".85" stroke="#d9a441" stroke-opacity=".55" stroke-width="3">
+    <rect x="1590" y="140" width="46" height="720"/>
+    <path d="M1580 140l33-80 33 80z"/>
+    <rect x="1580" y="330" width="66" height="14"/>
+    <rect x="1580" y="520" width="66" height="14"/>
+  </g>
+  <!-- kubah hijau -->
+  <path d="M1090 860c0-110 70-180 150-180s150 70 150 180z" fill="#0f6a44" fill-opacity=".8" stroke="#d9a441" stroke-opacity=".6" stroke-width="3"/>
+  <!-- lampu gantung -->
+  <g fill="#ffd877">
+    <circle cx="470" cy="260" r="9" opacity=".9"/><circle cx="1000" cy="200" r="9" opacity=".9"/><circle cx="1420" cy="270" r="9" opacity=".9"/>
+  </g>
+  <!-- lantai -->
+  <rect y="860" width="1920" height="220" fill="url(#floor)"/>
+  <ellipse cx="960" cy="960" rx="760" ry="70" fill="#ffd877" opacity=".13"/>
+  <g stroke="#e8c670" stroke-opacity=".12" stroke-width="2">
+    <path d="M0 900h1920M0 950h1920M0 1010h1920"/>
+    <path d="M300 860L-200 1080M700 860L560 1080M1100 860L1180 1080M1500 860L1900 1080"/>
+  </g>
+</svg>

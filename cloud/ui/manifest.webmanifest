@@ -1,0 +1,2 @@
+{"name":"Remote Jadwal Shalat","short_name":"Remote Masjid","start_url":"/c/","scope":"/c/","display":"standalone","background_color":"#06301f","theme_color":"#0c5a37","lang":"id",
+ "icons":[{"src":"/c/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"/c/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}

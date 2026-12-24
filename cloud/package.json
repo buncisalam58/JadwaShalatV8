@@ -1,0 +1,10 @@
+{
+  "name": "jadwal-shalat-remote",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:ui": "node scripts/build-ui.mjs",
+    "test": "node scripts/build-ui.mjs && node --experimental-sqlite test/run.mjs",
+    "deploy": "node scripts/build-ui.mjs && npx wrangler deploy"
+  }
+}
